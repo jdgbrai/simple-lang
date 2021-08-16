@@ -1,0 +1,36 @@
+layout toplevel;
+
+LModule. LMod ::= [FunDef]; 
+separator FunDef ";";
+
+internal Function. FunDef ::= PIdent "="  Term  ;
+function. FunDef ::= PIdent [Pat] "="  Term  ;
+separator Pat "";
+
+
+
+define function name pats term = Function name (Lam pats term);
+
+UnitPattern. Pat ::= "(" ")";
+Singleton. Pat ::= PIdent; 
+_. Pat ::= "(" Pat ")" ; 
+PairPattern. Pat ::= "(" Pat "," Pat ")";
+
+
+App. Term ::= Term " " Term1;
+Var. Term1 ::= PIdent;
+Const. Term1 ::= Number;
+Lam. Term1 ::= "\\" [Pat] "." Term1;
+UnitTerm. Term1 ::= "(" ")";
+PairTerm. Term1 ::= "(" Term1 "," Term1 ")";
+LetTerm. Term1 ::= "let" Pat "=" Term "in" Term1;
+FstTerm. Term1 ::= "fst" "(" Term1 ")" ;
+SndTerm. Term1 ::= "snd" "(" Term1 ")";
+coercions Term 1;
+
+
+position token PIdent ('_' | letter) (letter | digit | '_')*;
+position token Number ["-"]? (["0"] | digit (digit*)) ('.' digit+)?  ((["e"]|["E"]) ["-"]? digit+)?;
+
+comment "//";
+comment "/*" "*/";

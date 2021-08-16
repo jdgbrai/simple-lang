@@ -1,0 +1,47 @@
+Parser notes:
+
+We used a few of BNFC's capabilities to make the syntax as clean as possible 
+while also keeping the resulting syntax tree as lean as possible.
+
+In the Language.cf file we use the 
+    layout toplevel 
+pragma.
+A module is a list of function definitions separated by ";"
+However the layout toplevel pragma uses whitespace layout to detect top level definitions 
+with the layout rule that they occur in the first column.
+
+We also use the 
+    internal Function. FunDef ::= PIdent "="  Term  ;
+This makes it impossible to parse this -- it's only used to create a node in the 
+syntax tree so that we get 
+    data FunDef' a = Function a PIdent (Term' a)
+as the only node for functions in the syntax tree.  We parse the list of inputs and 
+immediately transform it into a lambda abstraction 
+    f x y z = m  ~~~> f = \x y z.m
+We do this with the lowercase LHS pragma.  i.e. the rule 
+    function . FunDef ::= PIdent [Pat] "="  Term  ;
+Together with the definition: 
+    define function name pats term = Function name (Lam pats term);
+Put together, these two pieces 
+    1) Parse a FunDef as name pats "=" m
+    2) Construct the node Function name (Lam pats m)
+
+In the definition of patterns we use the underscore pragma 
+    _. Pat ::= "(" Pat ")" ; 
+to avoid creating an unnecessary node in the syntax tree
+
+We use the definition of 
+    position token PIdent ('_' | letter) (letter | digit | '_')*;
+To store row,column information in every token
+
+We strip all comments out before parsing.  Comments have are defined by 
+
+comment "//";
+comment "/*" "*/";
+
+where the former is for line comments and the latter is for block comments.
+
+We also changed the lexer for Double to make the decimal optional
+
+Finally we use the coercions pragma to add the rules that pass Term1 to Term and allow arbitrary 
+bracketing (silently in the syntax tree).
