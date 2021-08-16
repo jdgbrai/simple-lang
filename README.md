@@ -1,1 +1,2 @@
-# simple
+# Simple-Functional-Lang
+
