@@ -25,12 +25,12 @@ dependencies:
 - text
 - mtl
 - containers
-- unification-fd
-- logict
+- unification-fd 
+- logict 
 - haskeline
-- bound
-- deriving-compat
-
+- bound 
+- deriving-compat 
+# - hspec
 
 library:
   source-dirs: src

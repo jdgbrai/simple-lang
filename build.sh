@@ -1,5 +1,15 @@
 #!/bin/bash
 
+# Install mtl, alex, happy, unification-fd, bound.
+stack install mtl
+stack install unification-fd
+stack install haskeline
+stack install bound
+stack install deriving-compat
+
+# This will fail, but should pull in the rest of the dependencies
+stack build
+
 # check if the bnfc program is up to date 
 BNFC_VERSION="$(bnfc --version)"
 echo $BNFC_VERSION
